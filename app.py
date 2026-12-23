@@ -5,34 +5,49 @@ from pathlib import Path
 import streamlit as st
 
 from core import (parse_document, retrieve, extractive_answer,
-                  extractive_summary, generate)
+                  extractive_summary, generate, generate_gemini)
 
 st.set_page_config(page_title="PageLens", page_icon="📚", layout="wide")
 st.title("PageLens")
 st.caption("Document analysis and grounded question answering")
 
-def get_key():
-    key = os.environ.get("OPENAI_API_KEY", "")
+def get_key(name):
+    key = os.environ.get(name, "")
     if key:
         return key
     try:
-        return str(st.secrets.get("OPENAI_API_KEY", ""))
+        return str(st.secrets.get(name, ""))
     except FileNotFoundError:
         return ""
 
-key = get_key()
+gemini_key = get_key("GEMINI_API_KEY")
+openai_key = get_key("OPENAI_API_KEY")
 with st.sidebar:
     st.header("Document")
     upload = st.file_uploader("Upload a PDF or text file", type=["pdf", "txt"])
     st.caption("Use non-confidential documents. Scanned PDFs require OCR first.")
     st.divider()
     st.header("Answer settings")
-    use_ai = st.checkbox("Use OpenAI generation", value=False, disabled=not bool(key))
-    if not key:
-        st.caption("Offline mode is active. An administrator can configure an API key for generation.")
+    modes = ["Offline extraction"]
+    if gemini_key:
+        modes.append("Gemini generation")
+    if openai_key:
+        modes.append("OpenAI generation")
+    mode = st.selectbox("Answer mode", modes, index=1 if gemini_key else 0)
+    use_ai = mode != "Offline extraction"
+    if not gemini_key:
+        st.caption("For Gemini generation, an administrator can configure GEMINI_API_KEY.")
     if use_ai:
-        st.warning("Relevant excerpts and your question will be sent to OpenAI.")
-    model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+        provider = "Google Gemini" if mode == "Gemini generation" else "OpenAI"
+        st.warning(f"Relevant excerpts and your question will be sent to {provider}.")
+
+
+def generate_answer(question, sources, summary=False):
+    if mode == "Gemini generation":
+        return generate_gemini(question, sources, gemini_key,
+                               os.environ.get("GEMINI_MODEL", "gemini-2.5-flash-lite"), summary)
+    return generate(question, sources, openai_key,
+                    os.environ.get("OPENAI_MODEL", "gpt-4o-mini"), summary)
 
 if upload:
     name, data = upload.name, upload.getvalue()
@@ -77,7 +92,7 @@ with ask:
         if use_ai and sources:
             try:
                 with st.spinner("Generating a grounded answer"):
-                    answer = generate(question, sources, key, model)
+                    answer = generate_answer(question, sources)
             except Exception:
                 st.warning("Generation failed. Showing an offline answer.")
         st.session_state.messages.extend([
@@ -98,7 +113,7 @@ with summary:
                 selected = chunks if len(chunks) <= 8 else [
                     chunks[round(i * (len(chunks)-1) / 7)] for i in range(8)]
                 with st.spinner("Generating summary"):
-                    result = generate("", selected, key, model, summary=True)
+                    result = generate_answer("", selected, summary=True)
                 result += "\n\n*Based on selected excerpts.*"
             except Exception:
                 st.warning("Generation failed. Showing an offline summary.")

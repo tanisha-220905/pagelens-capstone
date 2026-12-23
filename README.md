@@ -20,12 +20,12 @@ Open the local URL printed in the terminal. The fictional campus handbook loads 
 
 ## Generation modes
 
-The default offline mode uses extractive answers and summaries. For LLM-based generation, set OPENAI_API_KEY in the environment or in Streamlit's local secrets file, then select **Use OpenAI generation** in the sidebar. The default model is gpt-4o-mini. Set OPENAI_MODEL to change it. API usage may incur charges. Only use documents you are permitted to send to the provider.
+The default offline mode uses extractive answers and summaries. For LLM generation, configure GEMINI_API_KEY or OPENAI_API_KEY in the environment or Streamlit secrets, then choose the provider under **Answer mode**. Gemini defaults to gemini-2.5-flash-lite and OpenAI to gpt-4o-mini. Set GEMINI_MODEL or OPENAI_MODEL to change the model. Gemini offers a limited free tier for eligible usage. Check the provider's current pricing before enabling paid billing.
 
 For local secrets, create .streamlit/secrets.toml with the following setting and keep it out of Git.
 
 ~~~toml
-OPENAI_API_KEY = "your-key-here"
+GEMINI_API_KEY = "your-key-here"
 ~~~
 
 ## Architecture
@@ -48,7 +48,7 @@ flowchart LR
 - pypdf extracts text by page. Text is split into overlapping word chunks.
 - TF-IDF cosine similarity ranks chunks for each question.
 - Offline answers select matching sentences. Offline summaries select representative sentences.
-- Optional OpenAI Chat Completions generation uses retrieved excerpts and a grounding prompt in core.py. Summaries use up to eight excerpts spread across the document.
+- Optional Gemini or OpenAI generation uses retrieved excerpts and a grounding prompt in core.py. Summaries use up to eight excerpts spread across the document.
 - Source labels identify page and section. Verify generated citations against the displayed passages.
 
 ## Tests and evaluation
@@ -62,7 +62,7 @@ The evaluation uses five questions with expected evidence phrases from the ficti
 
 ## Deploy on Streamlit Community Cloud
 
-Push this repository to GitHub, open [Community Cloud](https://share.streamlit.io/), select **Create app**, choose the repository, branch and app.py, then deploy. If using generation, add OPENAI_API_KEY in the app's advanced settings under Secrets. The app works in offline mode without a key. See [the official deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
+Push this repository to GitHub, open [Community Cloud](https://share.streamlit.io/), select **Create app**, choose the repository, branch and app.py, then deploy. In app settings, add GEMINI_API_KEY or OPENAI_API_KEY under Secrets. Get a Gemini key from [Google AI Studio](https://aistudio.google.com/api-keys). The app works in offline mode without a key. See [the official deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
 
 ## Demonstration
 
@@ -74,4 +74,4 @@ Push this repository to GitHub, open [Community Cloud](https://share.streamlit.i
 
 ## Responsible use
 
-Use non-confidential documents. Uploaded content is processed by the app session. When generation is enabled, selected passages and the question are sent to OpenAI. No document is intentionally saved to disk by application code. Hosting providers may have their own data handling policies. Answers can be incomplete or incorrect. Scanned PDFs require OCR before upload.
+Use non-confidential documents. Uploaded content is processed by the app session. When generation is enabled, selected passages and the question are sent to the selected provider. Google states that free-tier content may be used to improve its products. No document is intentionally saved to disk by application code. Hosting providers may have their own data handling policies. Answers can be incomplete or incorrect. Scanned PDFs require OCR before upload.

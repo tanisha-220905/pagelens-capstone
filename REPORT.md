@@ -13,7 +13,7 @@ Students often need to search long documents for specific facts and verify the e
 
 ## Architecture and methods
 
-The architecture diagram is in README.md. The app extracts text with pypdf, splits it into overlapping chunks, and ranks chunks using TF-IDF cosine similarity. Offline answers and summaries use sentence extraction. Optional generation calls OpenAI Chat Completions with the selected passages and an instruction to use only those passages and cite their labels. The prompt treats document text as data. No model training is performed.
+The architecture diagram is in README.md. The app extracts text with pypdf, splits it into overlapping chunks, and ranks chunks using TF-IDF cosine similarity. Offline answers and summaries use sentence extraction. Optional generation calls Gemini or OpenAI with the selected passages and an instruction to use only those passages and cite their labels. The prompt treats document text as data. No model training is performed.
 
 ## Evaluation
 
@@ -25,7 +25,7 @@ Lexical retrieval can miss paraphrases and can return irrelevant passages that s
 
 ## Responsible AI and privacy
 
-The app exposes source passages for verification and shows a notice before sending excerpts to the external provider. Use non-confidential material. Avoid uploading personal data. API keys belong in the host's secrets settings or local environment. Check original documents before relying on an answer.
+The app exposes source passages for verification and shows a notice before sending excerpts to the selected external provider. Google states that free-tier content may be used to improve its products. Use non-confidential material. Avoid uploading personal data. API keys belong in the host's secrets settings or local environment. Check original documents before relying on an answer.
 
 ## Demo plan
 
